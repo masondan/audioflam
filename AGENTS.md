@@ -2,7 +2,7 @@
 
 **Purpose:** Single-source-of-truth for AI agents working on AudioFlam
 **Status:** Production (TTS + Audiogram + Bulletin + Transcription + Voice Cloning)
-**Updated:** August 2026
+**Updated:** December 2026
 
 ---
 
@@ -117,10 +117,11 @@ static/
   - Nigerian: `en-NG-AbeoNeural` (M), `en-NG-EzinneNeural` (F)
   - British: `en-GB-RyanNeural` (M), `en-GB-BellaNeural` (F), `en-GB-HollieNeural` (F), `en-GB-OliverNeural` (M)
 
-### YarnGPT (Native Nigerian)
+### YarnGPT (Native Nigerian) — RETIRED December 2026
+- **Status:** Retired due to a licensing issue; `YARNGPT_API_KEY` / YarnGPT endpoint are no longer usable. Removed from `ALL_VOICES` in `src/lib/stores.ts`. Replaced by two Qwen-Audio-TTS voice clones (Victor, Bola) — see "Qwen-Audio-TTS Voice Cloning" below. `YARNGPT_VOICES` array and `handleYarnGPT()` left in place as dead code for historical reference; do not route new voices through this provider.
 - **Speed:** ~30 seconds
 - **Auth:** Bearer token
-- **Voices:** Adaora (F), Idera (F), Regina (F), Tayo (M), Femi (M)
+- **Voices (retired):** Adaora (F), Idera (F), Regina (F), Tayo (M), Femi (M)
 - **Endpoint:** `https://yarngpt.ai/api/v1.1/tts`
 - **Format:** MP3
 
@@ -134,6 +135,8 @@ static/
   - Malawi: Chisomo (F), Mercy (M)
   - Zimbabwe: Precious (F), Tawanda (M)
   - Wales: Carys (F), Owain (M)
+- **Voices (enrolled December 2026 — replaces retired YarnGPT):**
+  - Nigeria: Victor (M), Bola (F) — enrolled via `node --env-file=.env scripts/enroll_nigerian_voices.js`, same recipe as Carys (`enable_preprocess: true`, `enable_volume_normalization: 'false'`), with `max_prompt_audio_length: 20.0` since both source clips (11–16s) exceed the 10s default cap. Voice IDs in `scripts/nigerian_voice_ids.json`. Preview MP3s generated via `node --env-file=.env scripts/generate_nigerian_previews.js` → `static/voices/victor.mp3`, `static/voices/bola.mp3`.
 - **Enrollment endpoint:** `https://dashscope-intl.aliyuncs.com/api/v1/services/audio/tts/customization` (unchanged host; `model: "voice-enrollment"`, `action: "create_voice"`, response field `output.voice_id`)
 - **Synthesis endpoint:** `wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/inference` (WebSocket, not HTTP) — must use workspace-specific domain, not generic dashscope-intl endpoint
 - **Synthesis protocol (verified empirically against live API):** `header`/`payload` envelope — client sends `run-task` → server sends `task-started` → client sends `continue-task` (with text) → server streams `result-generated` events (JSON sentence metadata) interleaved with **binary WAV audio frames** → client sends `finish-task` → server sends `task-finished`. Audio is NOT base64-embedded in JSON; it arrives as raw binary WebSocket frames that must be concatenated in order.
@@ -602,7 +605,7 @@ All CSS variables defined in `src/app.css`.
 ## Current Phase Focus
 
 ✅ **Completed:**
-- TTS with Azure + YarnGPT + Qwen3-TTS voice cloning (single + two-speaker modes)
+- TTS with Azure + Qwen-Audio-TTS voice cloning (single + two-speaker modes) — YarnGPT retired December 2026, see "Recently Fixed"
 - Full Audiogram creation (image, audio, waveform, title, effects)
 - **Waveform visual parity:** Preview and export waveforms match exactly via pre-computed FFT frames
 - MP4 export via WebCodecs (Android)
@@ -626,6 +629,9 @@ All CSS variables defined in `src/app.css`.
 - 🟡 Audio encoding inconsistency between WebCodecs/MediaRecorder paths (MEDIUM)
 - 🟡 Missing request throttling for TTS API (MEDIUM)
 - 🟡 Canvas export validation gaps (MEDIUM)
+
+**Recently Fixed (December 2026):**
+- ✅ **YarnGPT retired, replaced by two Qwen-Audio-TTS Nigerian voice clones** — YarnGPT's API became unusable due to a licensing issue (`YARNGPT_API_KEY` no longer valid). Removed `YARNGPT_VOICES` (Adaora, Idera, Tayo, Femi) from `ALL_VOICES` in `src/lib/stores.ts`; added `QWEN_NIGERIAN_VOICES` (Victor M, Bola F), enrolled via the proven Carys recipe (`enable_preprocess: true`, `enable_volume_normalization: 'false'`, `max_prompt_audio_length: 20.0` since both source clips exceed the 10s default cap). Enrollment script: [`scripts/enroll_nigerian_voices.js`](scripts/enroll_nigerian_voices.js); voice IDs saved to `scripts/nigerian_voice_ids.json`. Preview MP3s generated via [`scripts/generate_nigerian_previews.js`](scripts/generate_nigerian_previews.js) → `static/voices/victor.mp3`, `static/voices/bola.mp3` (synthesizes through the production WebSocket path, then encodes to MP3 via lamejs's bundled `lame.all.js` — the per-module CJS build has an internal `MPEGMode`/`Lame` undefined-reference bug outside a bundler). Added 🇳🇬 flag case for `description.includes('Nigerian')` in [`VoiceDropdown.svelte`](src/lib/components/VoiceDropdown.svelte:28) and [`BulletinIntroOutroCard.svelte`](src/lib/components/bulletin/BulletinIntroOutroCard.svelte:186). `YARNGPT_VOICES` array and `handleYarnGPT()` left in `+server.ts`/`stores.ts` as dead code for historical reference only.
 
 **Recently Fixed (September 2026):**
 - ✅ **Bulletin intro/outro preview failed for Qwen-cloned voices** — `BulletinIntroOutroCard.svelte` was hardcoding `provider: 'azure'` instead of resolving the actual voice provider. Added `getVoiceProvider()` helper to dynamically route to correct TTS handler. ([`BulletinIntroOutroCard.svelte:38-40`](src/lib/components/bulletin/BulletinIntroOutroCard.svelte:38))

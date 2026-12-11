@@ -48,7 +48,10 @@ export interface VoiceOption {
 	provider: TTSProvider;
 }
 
-// YarnGPT Nigerian Voices (native, slower ~30s) - Adaora, Idera, Tayo, Femi
+// YarnGPT Nigerian Voices — RETIRED December 2026 (licensing issue, API no
+// longer usable). Replaced by QWEN_NIGERIAN_VOICES below (Victor + Bola,
+// Qwen-Audio-TTS voice clones). Kept here only as dead code / historical
+// reference; not included in ALL_VOICES. Do not re-enable.
 export const YARNGPT_VOICES: VoiceOption[] = [
 	{ name: 'Adaora', ssmlGender: 'FEMALE', displayName: 'Adaora (Nigeria)', description: 'Warm, engaging', provider: 'yarngpt' },
 	{ name: 'Idera', ssmlGender: 'FEMALE', displayName: 'Idera (Nigeria)', description: 'Nigerian, melodic', provider: 'yarngpt' },
@@ -109,13 +112,26 @@ export const QWEN_WELSH_VOICES: VoiceOption[] = [
 	{ name: 'qwen-audio-3.0-tts-flash-owain-20ca1a2fc3714f738054d38d9d73c149', ssmlGender: 'MALE', displayName: 'Owain (Wales)', description: 'Wales English male', provider: 'qwen' }
 ];
 
-// Combined voices for the UI (UK first, then Welsh, then Nigerian, then YarnGPT, then Qwen Malawi/Zim)
+// Qwen-Audio-TTS Voice Clones (Nigerian English)
+// Enrolled via: node --env-file=.env scripts/enroll_nigerian_voices.js (December 2026)
+// Replaces the retired YARNGPT_VOICES (Adaora, Idera, Tayo, Femi) — YarnGPT
+// is no longer usable due to a licensing issue. Victor (male) and Bola
+// (female) are the new Nigerian voices, same enrollment recipe as Carys
+// (enable_preprocess: true, enable_volume_normalization: 'false') to avoid
+// the reference-audio leak bug. See scripts/nigerian_voice_ids.json.
+export const QWEN_NIGERIAN_VOICES: VoiceOption[] = [
+	{ name: 'qwen-audio-3.0-tts-flash-victor-424f1589ce9a4394b716bdee96d7fdaa', ssmlGender: 'MALE', displayName: 'Victor (Nigeria)', description: 'Nigerian English male', provider: 'qwen' },
+	{ name: 'qwen-audio-3.0-tts-flash-bola-82ae3825907941979177b1a592ec8ab3', ssmlGender: 'FEMALE', displayName: 'Bola (Nigeria)', description: 'Nigerian English female', provider: 'qwen' }
+];
+
+// Combined voices for the UI (UK first, then Welsh, then Nigerian Azure, then Qwen Nigerian, then Qwen Malawi/Zim)
 // Note: MINIMAX_VOICES hidden from dropdown (API currently non-functional)
+// Note: YARNGPT_VOICES retired December 2026 — replaced by QWEN_NIGERIAN_VOICES
 export const ALL_VOICES: VoiceOption[] = [
 	...AZURE_VOICES.filter(v => v.name.startsWith('en-GB')),
 	...QWEN_WELSH_VOICES,
 	...AZURE_VOICES.filter(v => v.name.startsWith('en-NG')),
-	...YARNGPT_VOICES,
+	...QWEN_NIGERIAN_VOICES,
 	...QWEN_VOICES,
 ];
 

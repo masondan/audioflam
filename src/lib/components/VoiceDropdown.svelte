@@ -29,6 +29,7 @@
       if (voice.description.includes('Malawi')) return '🇲🇼';
       if (voice.description.includes('Zimbabwe')) return '🇿🇼';
       if (voice.description.includes('Wales')) return '🏴󠁧󠁢󠁷󠁬󠁳󠁿';
+      if (voice.description.includes('Nigerian')) return '🇳🇬';
     }
     return '';
   }
